@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Oficinas Endesa</title>
+    <style>
+        :root {
+            --endesa-blue: #00aaff;
+            --endesa-dark: #2c2c2c;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h1 { color: var(--endesa-dark); text-align: center; }
+        .search-box { display: flex; gap: 10px; margin-bottom: 30px; justify-content: center; }
+        input { padding: 12px; border: 2px solid #ddd; border-radius: 8px; width: 60%; font-size: 16px; outline: none; }
+        input:focus { border-color: var(--endesa-blue); }
+        button { padding: 12px 25px; background: var(--endesa-blue); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #008ecc; }
+        
+        .results-container { display: grid; gap: 15px; }
+        .office-card { border: 1px solid #eee; padding: 20px; border-radius: 10px; transition: transform 0.2s; position: relative; }
+        .office-card:hover { transform: translateY(-3px); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .office-name { font-weight: bold; color: var(--endesa-blue); font-size: 1.2em; margin-bottom: 5px; }
+        .office-info { font-size: 0.9em; color: #555; line-height: 1.5; }
+        .tag { display: inline-block; padding: 4px 8px; background: #e1f5fe; color: #01579b; border-radius: 4px; font-size: 12px; margin-top: 10px; }
+        .btn-cita { display: block; margin-top: 15px; text-decoration: none; color: white; background: #ee3124; text-align: center; padding: 8px; border-radius: 5px; font-size: 14px; }
+        .no-results { text-align: center; color: #999; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Buscador de Oficinas Endesa</h1>
+    <div class="search-box">
+        <input type="text" id="cpInput" placeholder="Introduce tu código postal (ej: 29400)..." maxlength="5">
+        <button onclick="buscarOficinas()">Buscar</button>
+    </div>
+
+    <div id="results" class="results-container">
+        </div>
+</div>
+
+<script>
+    // He procesado parte de tu CSV para que veas el formato. 
+    // Puedes añadir todas las filas siguiendo este patrón JSON:
+    const oficinas = [
+        {
+            nombre: "AGENER CANARIAS, SL",
+            cp: "38530",
+            direccion: "Avenida Maritima 29, Candelaria",
+            horario: "L a V: 8:00-14:30",
+            cita: "https://citaprevia.endesa.es/citaprevia/?codOficina=PTF082"
+        },
+        {
+            nombre: "VOLTASUR, SL",
+            cp: "29400",
+            direccion: "Carretera KM 120,7, Ronda",
+            horario: "L a V: 08:00-14:00, 16:00-18:00",
+            cita: "https://citaprevia.endesa.es/citaprevia/?codOficina=PML179"
+        }
+        // Añade más objetos aquí pegando los datos del CSV
+    ];
+
+    function buscarOficinas() {
+        const input = document.getElementById('cpInput').value.trim();
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.innerHTML = '';
+
+        if (input.length < 3) {
+            resultsDiv.innerHTML = '<p class="no-results">Por favor, introduce al menos 3 dígitos.</p>';
+            return;
+        }
+
+        // Filtramos por código postal
+        const filtradas = oficinas.filter(o => o.cp.startsWith(input));
+
+        if (filtradas.length === 0) {
+            resultsDiv.innerHTML = '<p class="no-results">No se han encontrado oficinas en este código postal.</p>';
+            return;
+        }
+
+        filtradas.forEach(o => {
+            resultsDiv.innerHTML += `
+                <div class="office-card">
+                    <div class="office-name">${o.nombre}</div>
+                    <div class="office-info">
+                        <strong>Dirección:</strong> ${o.direccion}<br>
+                        <strong>Horario:</strong> ${o.horario}<br>
+                        <strong>CP:</strong> ${o.cp}
+                    </div>
+                    <span class="tag">Atención Presencial</span>
+                    <a href="${o.cita}" target="_blank" class="btn-cita">Solicitar Cita Previa</a>
+                </div>
+            `;
+        });
+    }
+
+    // Permitir buscar al pulsar Enter
+    document.getElementById('cpInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') buscarOficinas();
+    });
+</script>
+
+</body>
+</html>
+
